@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Clippy all targets/features (deny warnings)"
+set -euo pipefail
+
+cargo clippy --all-targets --all-features -- -D warnings

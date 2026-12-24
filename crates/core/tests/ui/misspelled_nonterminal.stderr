@@ -1,0 +1,5 @@
+error[E0425]: cannot find value `misspelled` in this scope
+  --> tests/ui/misspelled_nonterminal.rs:18:25
+   |
+18 |         s => s (Tok::A) misspelled ;
+   |                         ^^^^^^^^^^ not found in this scope

@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "transition_note": "Legacy tests/fixtures/*.pkl remain outside this manifest for the initial contract slice; they continue to feed existing focused tests until later tasks migrate or intentionally exempt them.",
+  "scenarios": [
+    {
+      "id": "contract.module-assignment",
+      "root": "fixtures/contract/module-assignment",
+      "entry": "main.pkl",
+      "auxiliary": [],
+      "module_uri": "file:///conformance/contract/module-assignment/main.pkl",
+      "import_roots": [
+        "."
+      ],
+      "network_policy": "deny",
+      "entrypoint": "module",
+      "tags": [
+        "contract",
+        "module",
+        "assignment",
+        "local-parse-pass"
+      ],
+      "source": {
+        "kind": "local",
+        "name": "earley-parsing conformance contract",
+        "uri": null,
+        "detail": "Seed scenario for the manifest contract; not imported from pklr."
+      },
+      "artifact_scope": {
+        "kind": "entry"
+      },
+      "expectations": {
+        "upstream_tokens": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream Java lexer should tokenize the entry file."
+        },
+        "upstream_parse": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream Java parser should parse the module entrypoint."
+        },
+        "local_lex": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Current local lexer handles identifiers, integer literals, assignment, and module declarations."
+        },
+        "local_parse": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Current module grammar handles explicit module declarations with assignment members."
+        },
+        "evaluation": {
+          "status": "skip",
+          "reason": "missing-eval",
+          "notes": "No Pkl runtime evaluator exists yet.",
+          "provenance": {
+            "kind": "none",
+            "detail": "Evaluation is outside this parser conformance suite.",
+            "source_uri": null,
+            "artifact": null
+          },
+          "candidate_output": null,
+          "promotion_criteria": null
+        }
+      },
+      "xfail_reason": null
+    },
+    {
+      "id": "contract.local-import",
+      "root": "fixtures/contract/local-import",
+      "entry": "main.pkl",
+      "auxiliary": [
+        "dep.pkl"
+      ],
+      "module_uri": "file:///conformance/contract/local-import/main.pkl",
+      "import_roots": [
+        "."
+      ],
+      "entrypoint": "module",
+      "tags": [
+        "contract",
+        "module",
+        "import",
+        "string-literal",
+        "multi-file"
+      ],
+      "source": {
+        "kind": "local",
+        "name": "earley-parsing conformance contract",
+        "uri": null,
+        "detail": "Multi-file import scenario for validating manifest path and artifact-scope fields."
+      },
+      "artifact_scope": {
+        "kind": "all-local"
+      },
+      "expectations": {
+        "upstream_tokens": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream token goldens should eventually cover each local Pkl file."
+        },
+        "upstream_parse": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream parser accepts local import declarations."
+        },
+        "local_lex": {
+          "status": "xfail",
+          "reason": "missing-token",
+          "notes": "The current public lexer does not yet support string literal tokens."
+        },
+        "local_parse": {
+          "status": "xfail",
+          "reason": "missing-token",
+          "notes": "Parsing is blocked until string literal lexing reaches the current harness."
+        },
+        "evaluation": {
+          "status": "skip",
+          "reason": "missing-eval",
+          "notes": "Import evaluation requires the runtime/module-loader design.",
+          "provenance": {
+            "kind": "none",
+            "detail": "Evaluation is outside this parser conformance suite.",
+            "source_uri": null,
+            "artifact": null
+          },
+          "candidate_output": null,
+          "promotion_criteria": null
+        }
+      },
+      "xfail_reason": "missing-token"
+    },
+    {
+      "id": "contract.local-amends-explicit-scope",
+      "root": "fixtures/contract/local-amends",
+      "entry": "main.pkl",
+      "auxiliary": [
+        "base.pkl"
+      ],
+      "module_uri": "file:///conformance/contract/local-amends/main.pkl",
+      "import_roots": [
+        "."
+      ],
+      "network_policy": "deny",
+      "entrypoint": "module",
+      "tags": [
+        "contract",
+        "module",
+        "amends",
+        "string-literal",
+        "multi-file"
+      ],
+      "source": {
+        "kind": "local",
+        "name": "earley-parsing conformance contract",
+        "uri": null,
+        "detail": "Explicit artifact-scope scenario for validating multi-file local amendment metadata."
+      },
+      "artifact_scope": {
+        "kind": "files",
+        "files": [
+          "main.pkl",
+          "base.pkl"
+        ]
+      },
+      "expectations": {
+        "upstream_tokens": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream token goldens should eventually cover the explicit file list."
+        },
+        "upstream_parse": {
+          "status": "pass",
+          "reason": null,
+          "notes": "Upstream parser accepts local amends declarations."
+        },
+        "local_lex": {
+          "status": "xfail",
+          "reason": "missing-token",
+          "notes": "The current public lexer does not yet support string literal tokens."
+        },
+        "local_parse": {
+          "status": "xfail",
+          "reason": "missing-grammar",
+          "notes": "The current module grammar still requires an explicit module declaration."
+        },
+        "evaluation": {
+          "status": "skip",
+          "reason": "missing-eval",
+          "notes": "Amends evaluation requires the runtime/module-loader design.",
+          "provenance": {
+            "kind": "none",
+            "detail": "Evaluation is outside this parser conformance suite.",
+            "source_uri": null,
+            "artifact": null
+          },
+          "candidate_output": null,
+          "promotion_criteria": null
+        }
+      },
+      "xfail_reason": "missing-token"
+    }
+  ]
+}

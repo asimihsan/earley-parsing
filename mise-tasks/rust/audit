@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Security and dependency audit (cargo-audit + cargo-deny)"
+set -euo pipefail
+
+audit_bin="$(mise where cargo:cargo-audit)/bin/cargo-audit"
+"$audit_bin" audit
+cargo deny check

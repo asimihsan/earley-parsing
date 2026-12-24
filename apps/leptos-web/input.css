@@ -1,0 +1,262 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    @apply dark:bg-gray-900 dark:text-white;
+  }
+  
+  body {
+    @apply dark:bg-gray-900 dark:text-white;
+  }
+}
+
+@layer components {
+  /* Layout Components */
+  .app-container {
+    @apply font-mono flex flex-col min-h-screen;
+  }
+
+  .content-wrapper {
+    @apply container mx-auto p-4;
+  }
+
+  .two-column-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+  }
+
+  .single-column-layout {
+    @apply space-y-4;
+  }
+
+  /* Typography */
+  .heading-primary {
+    @apply text-3xl font-bold mb-4;
+  }
+
+  .heading-section {
+    @apply text-xl font-semibold mb-2;
+  }
+
+  .heading-section-spaced {
+    @apply text-xl font-semibold mt-4 mb-2;
+  }
+
+  /* Form Controls */
+  .select-input {
+    @apply w-full p-2 border border-gray-700 rounded mb-2
+           dark:border-gray-600 dark:bg-gray-800 dark:text-white;
+  }
+
+  .textarea-input {
+    @apply w-full h-48 p-2 border border-gray-700 rounded
+           dark:border-gray-600 dark:bg-gray-800 dark:text-white;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply mt-2 rounded px-4 py-2 text-white
+           bg-blue-700 hover:bg-blue-600 
+           border-b-4 border-l-2 border-blue-800 shadow-lg
+           dark:bg-blue-600 dark:hover:bg-blue-500 dark:border-blue-700;
+  }
+
+  .btn-secondary {
+    @apply mt-2 rounded px-3 py-1 text-gray-900
+           bg-gray-200 hover:bg-gray-300
+           border-b-2 border-l border-gray-300 shadow
+           dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-white dark:border-gray-600;
+  }
+
+  /* Cards and Panels */
+  .card-compact {
+    @apply p-2 border border-gray-700 rounded min-h-24
+           dark:border-gray-600 dark:bg-gray-800;
+  }
+
+  .card-large {
+    @apply p-2 border border-gray-700 rounded min-h-48
+           dark:border-gray-600 dark:bg-gray-800;
+  }
+
+  .section-wrapper {
+    @apply mt-4;
+  }
+
+  .scroll-container {
+    @apply overflow-x-auto;
+  }
+
+  /* Table Components */
+  .data-table {
+    @apply table-auto w-full text-xs border border-gray-700 rounded
+           dark:border-gray-600;
+  }
+
+  .table-header-left {
+    @apply border border-gray-600 px-2 py-1 text-left
+           dark:border-gray-500 dark:bg-gray-700;
+  }
+
+  .table-header-center {
+    @apply border border-gray-600 px-2 py-1 text-center
+           dark:border-gray-500 dark:bg-gray-700;
+  }
+
+  .table-cell {
+    @apply border border-gray-600 px-2 py-1 align-top
+           dark:border-gray-500;
+  }
+
+  .table-cell-mono {
+    @apply border border-gray-600 px-2 py-1 font-mono text-gray-400
+           dark:border-gray-500 dark:text-gray-500;
+  }
+
+  /* Status and Phase Indicators */
+  .phase-complete {
+    @apply font-mono text-green-400 dark:text-green-300;
+  }
+
+  .phase-scan {
+    @apply font-mono text-blue-400 dark:text-blue-300;
+  }
+
+  .phase-predict {
+    @apply font-mono text-yellow-400 dark:text-yellow-300;
+  }
+
+  .text-muted {
+    @apply font-mono text-gray-500 dark:text-gray-400;
+  }
+
+  /* Trace Phase Colors - Accessible scheme with non-color cues */
+  .phase-initial {
+    @apply text-blue-600 dark:text-blue-300 font-mono;
+  }
+
+  .phase-predict {
+    @apply text-amber-600 dark:text-amber-300 font-mono underline;
+  }
+
+  .phase-scan {
+    @apply text-green-600 dark:text-green-300 font-mono underline;
+  }
+
+  .phase-complete {
+    @apply text-violet-600 dark:text-violet-300 font-mono line-through;
+  }
+
+  .phase-done {
+    @apply text-gray-600 dark:text-gray-400 font-mono italic;
+  }
+
+  /* Additional styling for trace table */
+  .table-cell-bold {
+    @apply border border-gray-600 px-2 py-1 font-bold align-top
+           dark:border-gray-500;
+  }
+
+  /* Data-phase attribute selectors for trace rows */
+  [data-phase="initial"] {
+    @apply text-blue-600 dark:text-blue-300;
+  }
+
+  [data-phase="predict"] {
+    @apply text-amber-600 dark:text-amber-300;
+  }
+
+  [data-phase="scan"] {
+    @apply text-green-600 dark:text-green-300;
+  }
+
+  [data-phase="complete"] {
+    @apply text-violet-600 dark:text-violet-300;
+  }
+
+  [data-phase="done"] {
+    @apply text-gray-600 dark:text-gray-400;
+  }
+
+  /* Collapsible Section Styling */
+  details {
+    @apply border border-gray-300 rounded-lg bg-white 
+           dark:border-gray-600 dark:bg-gray-800;
+  }
+
+  details[open] {
+    @apply shadow-sm;
+  }
+
+  summary {
+    @apply cursor-pointer select-none p-4 font-semibold text-lg
+           bg-gray-50 hover:bg-gray-100 focus:bg-gray-100
+           dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:bg-gray-600
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+           dark:focus:ring-blue-400 dark:focus:ring-offset-gray-800;
+  }
+
+  details[open] summary {
+    @apply border-b border-gray-200 dark:border-gray-600 rounded-t-lg;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .section-summary {
+    @apply cursor-pointer select-none p-4 font-semibold text-lg
+           bg-gray-50 hover:bg-gray-100 focus:bg-gray-100
+           dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:bg-gray-600
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+           dark:focus:ring-blue-400 dark:focus:ring-offset-gray-800;
+  }
+
+  .section-content {
+    @apply p-4;
+  }
+
+  /* Status Indicators */
+  .status-accepted {
+    @apply text-green-600 dark:text-green-400 font-semibold mb-4;
+  }
+
+  .status-rejected {
+    @apply text-red-600 dark:text-red-400 font-semibold mb-4;
+  }
+
+  .status-pending {
+    @apply text-gray-500 dark:text-gray-400 italic mb-4;
+  }
+
+  /* Legend and Info */
+  .legend-container {
+    @apply mt-2 text-xs text-gray-400 dark:text-gray-500;
+  }
+
+  .legend-items {
+    @apply flex gap-4;
+  }
+
+  /* Mermaid diagram container */
+  .mermaid-container {
+    @apply dark:bg-white dark:text-black rounded p-2;
+  }
+}
+
+.mermaid.invisible {
+  visibility: hidden;
+}
+
+[data-theme='dark'] .mermaid {
+  filter: invert(0.88);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mermaid {
+      filter: invert(0.88);
+  }
+}

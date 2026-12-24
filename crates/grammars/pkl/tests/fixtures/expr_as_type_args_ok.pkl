@@ -1,0 +1,3 @@
+// `as` parses with type arguments (and commas).
+x as Foo<Bar, Baz>
+

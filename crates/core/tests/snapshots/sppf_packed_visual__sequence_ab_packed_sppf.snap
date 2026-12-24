@@ -1,0 +1,16 @@
+---
+source: crates/core/tests/sppf_packed_visual.rs
+expression: mermaid
+---
+graph TD
+    root["<div align='left'>root<br/>S[0,2)</div>"]
+    n0["<div align='left'>n0<br/>T(A)[0,1)</div>"]
+    n1["<div align='left'>n1<br/>S -> a • b<br/>[0,1)</div>"]
+    n2["<div align='left'>n2<br/>T(B)[1,2)</div>"]
+    p1_0["<div align='left'>p1_0<br/>S -> a b<br/>pivot=0</div>"]
+    p3_0["<div align='left'>p3_0<br/>S -> a b<br/>pivot=1</div>"]
+    root --> p3_0
+    p3_0 -->|L| n1
+    p3_0 -->|R| n2
+    n1 --> p1_0
+    p1_0 --> n0

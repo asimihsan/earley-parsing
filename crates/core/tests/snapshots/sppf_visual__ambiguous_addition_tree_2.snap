@@ -1,0 +1,29 @@
+---
+source: crates/core/tests/sppf_visual.rs
+expression: mermaid1
+---
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: BRANDES_KOEPF
+---
+graph TD
+    root["S -> S + S<br/>[0,5)"]
+    root --> n1
+    n1["S -> id<br/>[0,1)"]
+    n1 --> n2
+    n2["Id[0,1)"]
+    root --> n3
+    n3["Plus[1,2)"]
+    root --> n4
+    n4["S -> S + S<br/>[2,5)"]
+    n4 --> n5
+    n5["S -> id<br/>[2,3)"]
+    n5 --> n6
+    n6["Id[2,3)"]
+    n4 --> n7
+    n7["Plus[3,4)"]
+    n4 --> n8
+    n8["Id[4,5)"]

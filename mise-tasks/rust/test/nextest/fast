@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Run Rust tests via nextest (exclude leptos-web)"
+#MISE depends=["fixtures:json-testsuite", "pkl:upstream:ensure"]
+set -euo pipefail
+
+cargo nextest run --workspace --exclude leptos-web --no-fail-fast --failure-output=never

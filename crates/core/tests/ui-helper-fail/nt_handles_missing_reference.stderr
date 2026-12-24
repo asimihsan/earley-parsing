@@ -1,0 +1,5 @@
+error[E0425]: cannot find value `missing` in this scope
+  --> tests/ui-helper-fail/nt_handles_missing_reference.rs:28:17
+   |
+28 |         expr => missing ;
+   |                 ^^^^^^^ not found in this scope

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE description="CI: compile the parser crates and bindings for WASM"
+#MISE depends=["setup:ci"]
+set -euo pipefail
+
+mise run deps:check-production-graph
+
+rustc_path=""
+if [[ -n "${RUSTUP_TOOLCHAIN:-}" ]]; then
+  rustc_path="$(rustup which rustc --toolchain "${RUSTUP_TOOLCHAIN}" 2>/dev/null || true)"
+fi
+if [[ -z "${rustc_path}" ]]; then
+  rustc_path="$(mise which rustc 2>/dev/null || true)"
+fi
+if [[ -z "${rustc_path}" ]]; then
+  rustc_path="$(command -v rustc)"
+fi
+
+RUSTC="${rustc_path}" cargo check \
+  -p earley-parsing-core \
+  -p earley-parsing-helpers \
+  -p earley-parsing-grammars \
+  -p earley-parsing-pkl \
+  -p earley-parsing-wasm \
+  --target wasm32-unknown-unknown

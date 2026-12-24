@@ -1,0 +1,4 @@
+module example.project amends "base.pkl"
+
+x = 1
+

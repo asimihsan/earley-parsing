@@ -1,0 +1,19 @@
+---
+source: crates/core/tests/local_lexing_visual.rs
+expression: "trees[1].to_mermaid(parser.grammar())"
+---
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: BRANDES_KOEPF
+---
+graph TD
+    root["S -> Eq Eq Eq<br/>[0,3)"]
+    root --> n1
+    n1["Eq[0,1)"]
+    root --> n2
+    n2["Eq[1,2)"]
+    root --> n3
+    n3["Eq[2,3)"]

@@ -1,0 +1,4 @@
+module example.project
+
+x = "a\nB\tC\rD\"E\\F\u{1F600}G"
+

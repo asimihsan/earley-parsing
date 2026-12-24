@@ -1,0 +1,7 @@
+error[E0609]: no field `lex_calls` on type `ParseStats`
+  --> tests/ui/text_stats_not_available_in_token_stream.rs:21:19
+   |
+21 |     let _ = stats.lex_calls;
+   |                   ^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `chart_columns`, `max_column_len`, `total_items`, `completed_items`, `predicted_items` ... and 4 others

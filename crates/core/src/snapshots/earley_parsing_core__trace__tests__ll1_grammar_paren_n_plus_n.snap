@@ -1,0 +1,33 @@
+---
+source: crates/core/src/trace.rs
+expression: ascii
+---
+Set   Item          Pos   Reason                 Step #
+I0
+      S → • S + E  0     initial item         1
+      S → • E      0     initial item         2
+      E → • id     0     predict E            3 (from 2)
+      E → • ( S )  0     predict E            4 (from 2)
+I1
+      E → ( • S )  0     scan (               5 (from 4)
+      S → • S + E  1     predict S            6 (from 5)
+      S → • E      1     predict S            7 (from 5)
+      E → • id     1     predict E            8 (from 7)
+      E → • ( S )  1     predict E            9 (from 7)
+I2
+      E → id •     1     scan id              10 (from 8)
+      S → E •      1     complete S           11 (from 10, 7)
+      E → ( S • )  0     complete E           12 (from 11, 5, 6)
+      S → S • + E  1     complete S           13 (from 11, 5, 6)
+I3
+      E → ( S ) •  0     scan )               14 (from 12)
+      S → E •      0     complete S           15 (from 14, 2)
+      S → S • + E  0     complete S           16 (from 15, 1)
+I4
+      S → S + • E  0     scan +               17 (from 16)
+      E → • id     4     predict E            18 (from 17)
+      E → • ( S )  4     predict E            19 (from 17)
+I5
+      E → id •     4     scan id              20 (from 18)
+      S → S + E •  0     complete S           21 (from 20, 17)
+      S → S • + E  0     complete S           22 (from 21, 1)

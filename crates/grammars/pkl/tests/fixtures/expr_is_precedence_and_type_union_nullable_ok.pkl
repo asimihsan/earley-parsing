@@ -1,0 +1,3 @@
+// `is` binds looser than comparisons but tighter than equality; RHS is a union + nullable type.
+a < b is Foo | Bar? == c
+

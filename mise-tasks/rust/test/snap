@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Run insta snapshot checks"
+#MISE depends=["fixtures:json-testsuite", "pkl:upstream:ensure"]
+set -euo pipefail
+
+cargo insta test --check --workspace --test-runner nextest --disable-nextest-doctest

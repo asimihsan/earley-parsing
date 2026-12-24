@@ -1,0 +1,7 @@
+error: rule_set! syntax: rule_set!(builder, lhs => [sym, ...] | [sym, ...]);
+  --> tests/ui-helper-fail/rule_set_invalid_alt.rs:25:5
+   |
+25 |     rule_set!(builder, s => Tok::A);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the macro `rule_set` (in Nightly builds, run with -Z macro-backtrace for more info)

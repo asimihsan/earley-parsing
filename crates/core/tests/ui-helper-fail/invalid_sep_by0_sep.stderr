@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `{integer}: IntoRhs<Tok>` is not satisfied
+  --> tests/ui-helper-fail/invalid_sep_by0_sep.rs:18:33
+   |
+18 |     builder.sep_by0(list, item, 123);
+   |             -------             ^^^ the trait `IntoRhs<Tok>` is not implemented for `{integer}`
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `IntoRhs<T>`:
+             &T
+             NonTerm
+             Symbol<T>
+             Vec<Symbol<T>>
+             [Symbol<T>; N]
+note: required by a bound in `grammar::builder::helpers::<impl GrammarBuilder<T>>::sep_by0`
+  --> src/grammar/builder/helpers.rs
+   |
+   | impl<T: TokenKind> GrammarBuilder<T> {
+...
+   |     pub fn sep_by0<X, Sep>(&mut self, lhs: NonTerm, item: X, sep: Sep) -> &mut Self
+...
+   |         Sep: IntoRhs<T>,
+   |              ^^^^^^^^^^ required by this bound in `grammar::builder::helpers::<impl GrammarBuilder<T>>::sep_by0`

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Ensure pinned upstream Pkl checkout + pkl-parser jar"
+set -euo pipefail
+
+exec ./scripts/ensure-pkl-upstream.sh "$@"

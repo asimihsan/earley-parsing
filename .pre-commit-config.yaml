@@ -1,0 +1,22 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: &exact_browser_assets ^apps/leptos-web/(vendor|notices)/
+      - id: end-of-file-fixer
+        exclude: *exact_browser_assets
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        exclude: *exact_browser_assets
+        args: ["--maxkb=500"]
+      - id: mixed-line-ending
+        exclude: *exact_browser_assets
+        args: ["--fix=lf"]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: detect-private-key

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Full dev checks (fmt/clippy/tests, includes leptos-web)"
+#MISE alias="rust-dev:full"
+set -euo pipefail
+
+mise run rust:fmt:check
+mise run leptos:fmt:check
+mise run lint:shellcheck
+mise run deps:check-production-graph
+mise run rust:clippy
+mise run rust:test:all

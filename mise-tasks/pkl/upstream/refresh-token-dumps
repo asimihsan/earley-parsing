@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Refresh checked-in golden .tokens files via upstream Pkl"
+set -euo pipefail
+
+./scripts/ensure-pkl-upstream.sh >/dev/null
+
+fixtures_dir="crates/grammars/pkl/tests/fixtures"
+for input in "${fixtures_dir}"/*.pkl; do
+  out="${input%.pkl}.tokens"
+  echo "refresh: ${out}"
+  ./scripts/pkl-upstream-token-dump.sh "${input}" > "${out}"
+done

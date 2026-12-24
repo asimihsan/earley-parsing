@@ -1,0 +1,9 @@
+error: rules! syntax: rules! { builder; Lhs => Sym ... | Sym ... ; }
+  --> tests/ui/malformed_syntax.rs:17:5
+   |
+17 | /     rules! { builder;
+18 | |         s (Tok::A);
+19 | |     }
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::rules` which comes from the expansion of the macro `rules` (in Nightly builds, run with -Z macro-backtrace for more info)

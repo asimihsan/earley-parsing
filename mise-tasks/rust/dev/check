@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Fast dev checks (no autofix, excludes leptos-web)"
+#MISE alias="rust-dev:check"
+set -euo pipefail
+
+mise run rust:fmt:check
+mise run rust:clippy
+mise run rust:test:nextest:fast
+mise run lint:shellcheck

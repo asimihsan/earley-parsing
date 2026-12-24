@@ -1,0 +1,3 @@
+// Unary minus binds tighter than exponentiation.
+-1.0 ** 0.0
+

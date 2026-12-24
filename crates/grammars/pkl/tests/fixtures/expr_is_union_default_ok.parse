@@ -1,0 +1,20 @@
+# pkl-upstream-parse-dump.v0
+# entry: expr
+# fields: path	kind	start_utf16	end_utf16	len	leaf_text_json
+0	TypeCheckExpr	0	21	21	""
+0.0	UnqualifiedAccessExpr	0	1	1	""
+0.0.0	Identifier	0	1	1	"a"
+0.0.1	<null>	-1	-1	0	""
+0.1	UnionType	5	21	16	""
+0.1.0	DeclaredType	5	8	3	""
+0.1.0.0	QualifiedIdentifier	5	8	3	""
+0.1.0.0.0	Identifier	5	8	3	"Foo"
+0.1.0.1	<null>	-1	-1	0	""
+0.1.1	DeclaredType	12	15	3	""
+0.1.1.0	QualifiedIdentifier	12	15	3	""
+0.1.1.0.0	Identifier	12	15	3	"Bar"
+0.1.1.1	<null>	-1	-1	0	""
+0.1.2	DeclaredType	18	21	3	""
+0.1.2.0	QualifiedIdentifier	18	21	3	""
+0.1.2.0.0	Identifier	18	21	3	"Baz"
+0.1.2.1	<null>	-1	-1	0	""

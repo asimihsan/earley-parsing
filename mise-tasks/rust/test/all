@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Run Rust tests (nextest + doctests + snapshots)"
+set -euo pipefail
+
+mise run rust:test:nextest
+mise run rust:test:ui
+mise run rust:test:doc
+mise run rust:test:snap

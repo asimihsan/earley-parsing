@@ -1,0 +1,4 @@
+#!/usr/bin/env pkl
+module example
+$x = 1
+

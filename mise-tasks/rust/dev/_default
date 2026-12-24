@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Fast dev sanity loop (check-first, auto-fix fallback on failure)"
+#MISE alias="rust-dev"
+set -euo pipefail
+
+if mise run rust:dev:check; then
+  exit 0
+fi
+
+echo "rust:dev:check failed; running rust:fix then re-checking" >&2
+mise run rust:fix
+mise run rust:dev:check

@@ -1,0 +1,5 @@
+module conformance.localImport
+
+import "dep.pkl" as dep
+
+x = dep.value

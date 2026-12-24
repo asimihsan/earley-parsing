@@ -1,0 +1,2 @@
+module.foo || this.bar || outer.baz || true || false || null
+

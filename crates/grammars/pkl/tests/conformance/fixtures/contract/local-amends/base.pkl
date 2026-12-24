@@ -1,0 +1,3 @@
+module conformance.localAmendsBase
+
+x = 1

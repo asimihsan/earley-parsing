@@ -1,0 +1,8 @@
+#!/bin/sh
+# A RUSTC_WRAPPER that wraps nothing: it execs rustc with the arguments cargo
+# passed and adds no behaviour of its own.
+#
+# A compiler wrapper can remap the source paths in trybuild's exact diagnostic
+# snapshots. Set RUSTC_WRAPPER to this script for those UI tests so the
+# diagnostic paths match the checkout.
+exec "$@"

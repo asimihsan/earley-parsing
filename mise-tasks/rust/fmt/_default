@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Format Rust (cargo fmt + leptosfmt)"
+set -euo pipefail
+
+cargo fmt
+mise run leptos:fmt

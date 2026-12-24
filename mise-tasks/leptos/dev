@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Run Leptos dev server (trunk serve)"
+#MISE dir="apps/leptos-web"
+set -euo pipefail
+
+exec trunk serve --open --verbose "$@"

@@ -1,0 +1,19 @@
+# pkl-upstream-parse-dump.v0
+# entry: module
+# fields: path	kind	start_utf16	end_utf16	len	leaf_text_json
+0	Module	0	56	56	""
+0.0	ModuleDecl	0	22	22	""
+0.0.0	<null>	-1	-1	0	""
+0.0.1	Keyword	0	6	6	"module"
+0.0.2	QualifiedIdentifier	7	22	15	""
+0.0.2.0	Identifier	7	14	7	"example"
+0.0.2.1	Identifier	15	22	7	"project"
+0.0.3	<null>	-1	-1	0	""
+0.1	ImportClause	24	47	23	""
+0.1.0	StringConstant	31	40	9	"\"foo.pkl\""
+0.1.1	Identifier	44	47	3	"foo"
+0.2	ClassProperty	49	54	5	""
+0.2.0	<null>	-1	-1	0	""
+0.2.1	Identifier	49	50	1	"x"
+0.2.2	<null>	-1	-1	0	""
+0.2.3	IntLiteralExpr	53	54	1	"1"

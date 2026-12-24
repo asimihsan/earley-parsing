@@ -1,0 +1,67 @@
+[package]
+name = "earley-parsing-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors = ["Asim Ihsan"]
+description = "Core library for Earley Parsing"
+homepage = "https://github.com/asimihsan/earley-parsing"
+repository = "https://github.com/asimihsan/earley-parsing"
+readme = "../../README.md"
+publish = false
+keywords = ["earley-parsing", "core"]
+categories = ["development-tools"]
+
+[dependencies]
+bon = { version = "3.9", default-features = false }
+rustc-hash = "2.1.2"
+serde = { version = "1.0", features = ["derive"] }
+sha2 = "0.11"
+thiserror = "2.0"
+tracing = "0.1"
+
+[dev-dependencies]
+criterion = "0.8.2"
+iai = "0.1.1"
+iai-callgrind = "0.16.1"
+insta = { version = "1.48", features = ["redactions", "ron", "yaml"] }
+proptest = "1.11"
+proptest-derive = "0.9"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+trybuild = "1.0"
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "deny"
+expect_used = "deny"
+
+[features]
+# Default fast hash for speed and WASM compatibility.
+default = []
+
+# Use standard library's SipHash for maximum compatibility, slower.
+std-hash = []
+
+# Use FxHash in resumable recognition indexes for trusted input.
+# The std-hash feature takes precedence when both are enabled.
+fast-resumable-hash = []
+
+events = []
+
+[[bench]]
+name = "benchmarks"
+harness = false
+
+[[bench]]
+name = "resumable"
+harness = false

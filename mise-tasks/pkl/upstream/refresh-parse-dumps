@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Refresh checked-in golden .parse files via upstream Pkl"
+set -euo pipefail
+
+./scripts/ensure-pkl-upstream.sh >/dev/null
+
+fixtures_dir="crates/grammars/pkl/tests/fixtures"
+for input in "${fixtures_dir}"/*.pkl; do
+  out="${input%.pkl}.parse"
+  if [[ ! -f "${out}" ]]; then
+    continue
+  fi
+
+  base="$(basename "${input}")"
+  entry="module"
+  case "${base}" in
+    expr_*) entry="expr" ;;
+    repl_*) entry="repl" ;;
+  esac
+
+  echo "refresh: ${out} (entry=${entry})"
+  ./scripts/pkl-upstream-parse-dump.sh --entry "${entry}" "${input}" > "${out}"
+done

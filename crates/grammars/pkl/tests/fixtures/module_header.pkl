@@ -1,0 +1,7 @@
+module example.project
+
+import "foo.pkl"
+amends "base.pkl"
+
+x = 1
+

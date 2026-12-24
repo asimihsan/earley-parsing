@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Ensure the pinned JSONTestSuite corpus the conformance gate reads"
+set -euo pipefail
+
+# A task rather than only a `postinstall` hook. The corpus lands in
+# `target/fixtures/json-testsuite`, and `target/` is by definition disposable
+# build output. A Cargo clean and a fresh checkout both
+# remove it. Provisioning it once at install time therefore guarantees nothing
+# about the moment the gate runs, which is how `json_testsuite_conformance_builder`
+# came to fail in CI with "run `mise install`": the install had run, and the
+# corpus was gone anyway.
+#
+# The script is idempotent and returns immediately when the pinned commit is
+# already present, so depending on it costs nothing on a warm tree.
+./scripts/fetch-json-testsuite.sh

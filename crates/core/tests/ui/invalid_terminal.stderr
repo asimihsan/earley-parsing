@@ -1,0 +1,9 @@
+error: rules! expects nonterminal idents and terminals like (Tok::Plus) or t(Tok::Plus); got: (123)
+  --> tests/ui/invalid_terminal.rs:17:5
+   |
+17 | /     rules! { builder;
+18 | |         s => (123) ;
+19 | |     }
+   | |_____^
+   |
+   = note: this error originates in the macro `$crate::rules` which comes from the expansion of the macro `rules` (in Nightly builds, run with -Z macro-backtrace for more info)

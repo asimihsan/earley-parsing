@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+#MISE description="CI-safe setup (rust toolchain + components + wasm targets)"
+set -euo pipefail
+
+# The fallback is rust-toolchain.toml's channel, not `stable`. Defaulting to
+# `stable` meant the one CI setup path in the repository silently ignored the
+# pin, so the gate validated whatever rustc was current that week while every
+# local build used the pinned toolchain -- a green gate that was not a gate on
+# the shipped toolchain. rust-toolchain.toml stays the single copy of the
+# version; this reads it rather than restating it.
+pinned="$(sed -n 's/^channel[[:space:]]*=[[:space:]]*"\(.*\)"$/\1/p' rust-toolchain.toml)"
+if [[ -z "${pinned}" ]]; then
+  echo "setup:ci: no channel found in rust-toolchain.toml" >&2
+  exit 1
+fi
+toolchain="${EARLEY_CI_RUST_TOOLCHAIN:-${pinned}}"
+echo "setup:ci: selected=${toolchain} (rust-toolchain.toml channel=${pinned})"
+
+# CI carries the requested lane through a repository-owned variable because
+# mise owns RUSTUP_TOOLCHAIN. MISE_RUST_VERSION is the mise selector inherited
+# by every nested `mise run`; requiring both values to agree prevents a matrix
+# label from silently running the repository pin.
+if [[ -n "${EARLEY_CI_RUST_TOOLCHAIN:-}" &&
+      "${MISE_RUST_VERSION:-}" != "${toolchain}" ]]; then
+  echo "setup:ci: MISE_RUST_VERSION=${MISE_RUST_VERSION:-<unset>} does not select ${toolchain}" >&2
+  exit 1
+fi
+
+if [[ "${toolchain}" != "stable" &&
+      "${toolchain}" != "nightly" &&
+      ! "${toolchain}" =~ ^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$ &&
+      ! "${toolchain}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "setup:ci: unsupported Rust lane ${toolchain}" >&2
+  exit 1
+fi
+
+# A floating CI lane must be installed through mise as well as rustup. Merely
+# installing the rustup alias leaves mise's resolved dated nightly absent, and
+# the next nested `mise run` silently reactivates the repository pin.
+if [[ "${toolchain}" != "${pinned}" ]]; then
+  MISE_RUST_VERSION="${toolchain}" mise install --yes "rust@${toolchain}"
+fi
+
+# Mise carries the selected toolchain into nested tasks. Rustup installs the
+# required components and targets when it is available.
+if command -v rustup >/dev/null 2>&1; then
+  rustup toolchain install "${toolchain}" \
+    --profile minimal \
+    --component rustfmt \
+    --component clippy \
+    --component llvm-tools-preview \
+    --component rust-src \
+    --allow-downgrade
+
+  rustup target add wasm32-unknown-unknown --toolchain "${toolchain}"
+else
+  if [[ "${toolchain}" != "${pinned}" ]]; then
+    echo "setup:ci: ${toolchain} requires rustup; only pinned ${pinned} is available" >&2
+    exit 1
+  fi
+  echo "setup:ci: no rustup on PATH; expecting the toolchain from the environment"
+fi
+
+# Assert the selected executable rather than accepting a matrix label as proof.
+# This export occurs after mise's task environment is active; nested mise tasks
+# independently retain the same lane through MISE_RUST_VERSION.
+export RUSTUP_TOOLCHAIN="${toolchain}"
+verbose="$(rustc -Vv)"
+release="$(sed -n 's/^release: //p' <<<"${verbose}")"
+active=""
+if command -v rustup >/dev/null 2>&1; then
+  active="$(rustup show active-toolchain)"
+fi
+echo "setup:ci: active=${active:-mise-provided}"
+echo "setup:ci: rustc release=${release}"
+
+case "${toolchain}" in
+  stable)
+    [[ "${active}" == stable-* && "${release}" != *-nightly ]] || {
+      echo "setup:ci: active Rust is not the stable lane" >&2
+      exit 1
+    }
+    ;;
+  nightly|nightly-????-??-??)
+    [[ "${active}" == "${toolchain}"-* && "${release}" == *-nightly ]] || {
+      echo "setup:ci: active Rust is not the selected nightly lane ${toolchain}" >&2
+      exit 1
+    }
+    ;;
+  *)
+    [[ "${release}" == "${toolchain}" ]] || {
+      echo "setup:ci: rustc release ${release} is not exact ${toolchain}" >&2
+      exit 1
+    }
+    if [[ -n "${active}" && "${active}" != "${toolchain}"-* ]]; then
+      echo "setup:ci: active toolchain ${active} is not exact ${toolchain}" >&2
+      exit 1
+    fi
+    ;;
+esac
+for component in rustfmt clippy; do
+  command -v "cargo-${component}" >/dev/null 2>&1 ||
+    command -v "${component}" >/dev/null 2>&1 ||
+    { echo "setup:ci: ${component} is not available" >&2; exit 1; }
+done
+target_dir="$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown"
+if [[ ! -d "${target_dir}" ]]; then
+  echo "setup:ci: the wasm32-unknown-unknown std is not installed (${target_dir})" >&2
+  exit 1
+fi
+echo "setup:ci: rustfmt, clippy and the wasm32-unknown-unknown std are present"

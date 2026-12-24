@@ -1,0 +1,14 @@
+# pkl-upstream-token-dump.v0
+# fields: idx	kind	start_utf16	end_utf16	len	newlines_between	preceded_by_semicolon	lexeme_json
+0	module	0	6	6	0	false	"module"
+1	identifier	7	14	7	0	false	"example"
+2	dot	14	15	1	0	false	"."
+3	identifier	15	22	7	0	false	"project"
+4	amends	23	29	6	0	false	"amends"
+5	string_start	30	31	1	0	false	"\""
+6	string_part	31	39	8	0	false	"base.pkl"
+7	string_end	39	40	1	0	false	"\""
+8	identifier	42	43	1	2	false	"x"
+9	assign	44	45	1	0	false	"="
+10	int	46	47	1	0	false	"1"
+11	eof	49	49	0	2	false	""

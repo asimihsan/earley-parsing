@@ -1,0 +1,23 @@
+# pkl-upstream-parse-dump.v0
+# entry: expr
+# fields: path	kind	start_utf16	end_utf16	len	leaf_text_json
+0	BinaryOperatorExpr	0	60	60	""
+0.0	BinaryOperatorExpr	0	52	52	""
+0.0.0	BinaryOperatorExpr	0	43	43	""
+0.0.0.0	BinaryOperatorExpr	0	35	35	""
+0.0.0.0.0	BinaryOperatorExpr	0	22	22	""
+0.0.0.0.0.0	QualifiedAccessExpr	0	10	10	""
+0.0.0.0.0.0.0	ModuleExpr	0	6	6	"module"
+0.0.0.0.0.0.1	Identifier	7	10	3	"foo"
+0.0.0.0.0.0.2	<null>	-1	-1	0	""
+0.0.0.0.0.1	QualifiedAccessExpr	14	22	8	""
+0.0.0.0.0.1.0	ThisExpr	14	18	4	"this"
+0.0.0.0.0.1.1	Identifier	19	22	3	"bar"
+0.0.0.0.0.1.2	<null>	-1	-1	0	""
+0.0.0.0.1	QualifiedAccessExpr	26	35	9	""
+0.0.0.0.1.0	OuterExpr	26	31	5	"outer"
+0.0.0.0.1.1	Identifier	32	35	3	"baz"
+0.0.0.0.1.2	<null>	-1	-1	0	""
+0.0.0.1	BoolLiteralExpr	39	43	4	"true"
+0.0.1	BoolLiteralExpr	47	52	5	"false"
+0.1	NullLiteralExpr	56	60	4	"null"

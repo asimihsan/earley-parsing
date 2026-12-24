@@ -1,0 +1,3 @@
+// Member access binds tighter than unary minus.
+-1.2.abs
+

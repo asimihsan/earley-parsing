@@ -1,0 +1,10 @@
+error: nt_handles! syntax: nt_handles!(builder; handle => Name, ...) or nt_handles!(builder; handle => "Name", ...) or nt_handles!(builder; handle, ...);
+  --> tests/ui-helper-fail/nt_handles_invalid_identifier_label.rs:24:5
+   |
+24 | /     nt_handles!(builder;
+25 | |         expr => Expr,
+26 | |         term =>,
+27 | |     );
+   | |_____^
+   |
+   = note: this error originates in the macro `nt_handles` (in Nightly builds, run with -Z macro-backtrace for more info)

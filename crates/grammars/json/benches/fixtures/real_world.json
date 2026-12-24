@@ -1,0 +1,35 @@
+{
+  "name": "earley-parsing",
+  "version": "0.1.0",
+  "description": "Reference data for JSON benchmarks",
+  "private": true,
+  "keywords": ["parser", "earley", "rust", "sppf"],
+  "repository": {
+    "type": "git",
+    "url": "https://example.com/earley-parsing.git"
+  },
+  "scripts": {
+    "build": "cargo build",
+    "test": "cargo test",
+    "bench": "cargo bench"
+  },
+  "dependencies": {
+    "serde": "1.0.219",
+    "tracing": "0.1.41",
+    "criterion": "0.6.0"
+  },
+  "contributors": [
+    {
+      "name": "Ada",
+      "email": "ada@example.com"
+    },
+    {
+      "name": "Grace",
+      "email": "grace@example.com"
+    }
+  ],
+  "features": {
+    "events": true,
+    "std-hash": false
+  }
+}

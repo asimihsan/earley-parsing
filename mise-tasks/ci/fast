@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Fast CI checks (fmt, clippy-min, audit, shellcheck)"
+#MISE depends=["setup:ci"]
+set -euo pipefail
+
+mise run deps:refuse-path-patch
+mise run deps:refuse-floating-mise-pin
+mise run deps:refuse-library-path-injection
+mise run rust:fmt:check
+mise run rust:clippy:min
+mise run lint:shellcheck
+mise run rust:audit

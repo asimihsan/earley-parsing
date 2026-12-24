@@ -1,0 +1,7 @@
+module example.project
+
+a = "a\(1 + 2)b"
+b = #"a\#(1 + (2))b"#
+c = ##"a\##(1)b"##
+d = #"a\(1)b"#
+e = ##"a\#(1)b"##

@@ -1,0 +1,38 @@
+[profile.default]
+# A compiler wrapper can remap source paths. The trybuild
+# fixtures compare rustc diagnostics byte for byte and require the original
+# checkout paths. The separate rust:test:ui task bypasses the wrapper and
+# uses its own target directory.
+#
+# Declared here rather than as `-E 'not binary(ui)'` on each invocation. There are
+# three -- `rust:test:nextest`, its `fast` variant, and `rust:test:snap` via
+# `cargo insta test --test-runner nextest` -- and the third is how these two
+# fixtures kept failing after the first two were filtered: one rule stated three
+# times is one rule that will be stated twice.
+#
+# Profiles inherit from `default`, so `profile.ci` gets this without repeating it.
+default-filter = 'not binary(ui)'
+
+# Run tests in parallel
+test-threads = "num-cpus"
+
+# Fail fast on first error
+fail-fast = true
+
+# macOS occasionally reports false-positive "LEAK" due to stdout/stderr not being
+# observed as closed within the default timeout. Give nextest extra time to
+# drain output and observe handle closure before declaring a test leaky.
+leak-timeout = "1s"
+
+[profile.ci]
+# More conservative settings for CI - 3 is the sweet-spot for flaky network/filesystem tests
+test-threads = 4
+
+fail-fast = false 
+
+leak-timeout = "1s"
+
+[profile.ci.junit]
+path = "target/nextest/ci/junit.xml"
+store-success-output = false
+store-failure-output = true   # keep stdout/stderr of failures

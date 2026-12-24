@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="CI benchmarks"
+#MISE depends=["setup:ci"]
+set -euo pipefail
+
+mise run rust:bench

@@ -1,0 +1,39 @@
+[package]
+name = "earley-parsing-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors = ["Asim Ihsan"]
+description = "Command-line interface for Earley Parsing"
+homepage = "https://github.com/asimihsan/earley-parsing"
+repository = "https://github.com/asimihsan/earley-parsing"
+readme = "../../README.md"
+publish = false
+keywords = ["earley-parsing", "cli"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+clap = { version = "4.6.1", features = ["derive"] }
+earley-parsing-core = { path = "../../crates/core" }
+earley-parsing-helpers = { path = "../../crates/helpers" }
+earley-parsing-grammars = { path = "../../crates/grammars/json" }
+earley-parsing-pkl = { path = "../../crates/grammars/pkl" }
+
+[features]
+default = ["events"]
+events = ["earley-parsing-core/events"]
+
+[[bin]]
+name = "earley-parsing-cli"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "deny"
+expect_used = "deny"

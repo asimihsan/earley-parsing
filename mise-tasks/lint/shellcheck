@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Lint shell scripts via shellcheck"
+#MISE sources=["scripts/**/*.sh", "mise-tasks/**"]
+set -euo pipefail
+
+file_list="$(mktemp)"
+trap 'rm -f -- "$file_list"' EXIT
+
+fd -0 --type file --extension sh . scripts > "$file_list"
+fd -0 --type file . mise-tasks >> "$file_list"
+mapfile -d '' files < "$file_list"
+
+if [[ "${#files[@]}" -eq 0 ]]; then
+  exit 0
+fi
+
+shellcheck "${files[@]}"

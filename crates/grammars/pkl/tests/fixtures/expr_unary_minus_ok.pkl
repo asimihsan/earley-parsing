@@ -1,0 +1,3 @@
+// Unary and binary minus shape.
+-1 + 2 * -3 - 4
+

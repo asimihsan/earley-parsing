@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Diagnose nextest runtime behavior with detailed progress and output"
+#MISE depends=["fixtures:json-testsuite", "pkl:upstream:ensure"]
+set -euo pipefail
+
+NEXTEST_SHOW_PROGRESS="${NEXTEST_SHOW_PROGRESS:-bar}" \
+NEXTEST_MAX_PROGRESS_RUNNING="${NEXTEST_MAX_PROGRESS_RUNNING:-16}" \
+NEXTEST_STATUS_LEVEL="${NEXTEST_STATUS_LEVEL:-all}" \
+NEXTEST_FINAL_STATUS_LEVEL="${NEXTEST_FINAL_STATUS_LEVEL:-all}" \
+NEXTEST_VERBOSE="${NEXTEST_VERBOSE:-1}" \
+cargo nextest run --workspace --exclude leptos-web \
+  --no-fail-fast \
+  --failure-output=immediate-final \
+  --success-output=final \
+  --cargo-verbose --cargo-verbose \
+  --timings=html

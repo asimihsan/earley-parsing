@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="CI coverage (lcov.info + html) via llvm-cov"
+#MISE depends=["setup:ci"]
+set -euo pipefail
+
+mise run rust:coverage

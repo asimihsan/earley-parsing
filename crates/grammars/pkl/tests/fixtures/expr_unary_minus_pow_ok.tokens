@@ -1,0 +1,7 @@
+# pkl-upstream-token-dump.v0
+# fields: idx	kind	start_utf16	end_utf16	len	newlines_between	preceded_by_semicolon	lexeme_json
+0	minus	50	51	1	1	false	"-"
+1	float	51	54	3	0	false	"1.0"
+2	pow	55	57	2	0	false	"**"
+3	float	58	61	3	0	false	"0.0"
+4	eof	63	63	0	2	false	""

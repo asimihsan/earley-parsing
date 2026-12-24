@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 1b995c8bc63bfc7f8a0666ce74cb4b6ef2205ccf039b6f5d7eeff67ae024227a # shrinks to g = [Production { lhs: 0, rhs: [N(0), N(0)] }, Production { lhs: 0, rhs: [T(Id)] }, Production { lhs: 0, rhs: [] }], tokens = []
+cc 299a87d1994ae1b2e3e1ea43fbdea345d47aee6579ca20fe09eb506c9a61bdf6 # shrinks to g = [Production { lhs: 0, rhs: [T(A)] }, Production { lhs: 0, rhs: [N(0)] }], tokens = []

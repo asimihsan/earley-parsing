@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `{integer}: IntoRhs<Tok>` is not satisfied
+  --> tests/ui-helper-fail/invalid_opt_rhs.rs:17:20
+   |
+17 |     builder.opt(s, 123);
+   |             ---    ^^^ the trait `IntoRhs<Tok>` is not implemented for `{integer}`
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `IntoRhs<T>`:
+             &T
+             NonTerm
+             Symbol<T>
+             Vec<Symbol<T>>
+             [Symbol<T>; N]
+note: required by a bound in `grammar::builder::helpers::<impl GrammarBuilder<T>>::opt`
+  --> src/grammar/builder/helpers.rs
+   |
+   | impl<T: TokenKind> GrammarBuilder<T> {
+...
+   |     pub fn opt<X>(&mut self, lhs: NonTerm, rhs: X) -> &mut Self
+   |     where
+   |         X: IntoRhs<T>,
+   |            ^^^^^^^^^^ required by this bound in `grammar::builder::helpers::<impl GrammarBuilder<T>>::opt`

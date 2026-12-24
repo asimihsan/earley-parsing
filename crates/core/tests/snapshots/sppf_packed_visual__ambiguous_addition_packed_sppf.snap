@@ -1,0 +1,68 @@
+---
+source: crates/core/tests/sppf_packed_visual.rs
+expression: mermaid
+---
+graph TD
+    root["<div align='left'>root<br/>S[0,5)</div>"]
+    n0["<div align='left'>n0<br/>T(Id)[0,1)</div>"]
+    n1["<div align='left'>n1<br/>S[0,1)</div>"]
+    n2["<div align='left'>n2<br/>S -> S • + S<br/>[0,1)</div>"]
+    n3["<div align='left'>n3<br/>T(Plus)[1,2)</div>"]
+    n4["<div align='left'>n4<br/>S -> S + • S<br/>[0,2)</div>"]
+    n5["<div align='left'>n5<br/>T(Id)[2,3)</div>"]
+    n6["<div align='left'>n6<br/>S[2,3)</div>"]
+    n7["<div align='left'>n7<br/>S[0,3)</div>"]
+    n8["<div align='left'>n8<br/>S -> S • + S<br/>[2,3)</div>"]
+    n9["<div align='left'>n9<br/>S -> S • + S<br/>[0,3)</div>"]
+    n10["<div align='left'>n10<br/>T(Plus)[3,4)</div>"]
+    n11["<div align='left'>n11<br/>S -> S + • S<br/>[2,4)</div>"]
+    n12["<div align='left'>n12<br/>S -> S + • S<br/>[0,4)</div>"]
+    n13["<div align='left'>n13<br/>T(Id)[4,5)</div>"]
+    n14["<div align='left'>n14<br/>S[4,5)</div>"]
+    n15["<div align='left'>n15<br/>S[2,5)</div>"]
+    p1_0["<div align='left'>p1_0<br/>S -> id<br/>pivot=0</div>"]
+    p2_0["<div align='left'>p2_0<br/>S -> S + S<br/>pivot=0</div>"]
+    p4_0["<div align='left'>p4_0<br/>S -> S + S<br/>pivot=1</div>"]
+    p6_0["<div align='left'>p6_0<br/>S -> id<br/>pivot=2</div>"]
+    p7_0["<div align='left'>p7_0<br/>S -> S + S<br/>pivot=2</div>"]
+    p8_0["<div align='left'>p8_0<br/>S -> S + S<br/>pivot=2</div>"]
+    p9_0["<div align='left'>p9_0<br/>S -> S + S<br/>pivot=0</div>"]
+    p11_0["<div align='left'>p11_0<br/>S -> S + S<br/>pivot=3</div>"]
+    p12_0["<div align='left'>p12_0<br/>S -> S + S<br/>pivot=3</div>"]
+    p14_0["<div align='left'>p14_0<br/>S -> id<br/>pivot=4</div>"]
+    p15_0["<div align='left'>p15_0<br/>S -> S + S<br/>pivot=4</div>"]
+    p16_0["<div align='left'>p16_0<br/>S -> S + S<br/>pivot=2</div>"]
+    p16_1["<div align='left'>p16_1<br/>S -> S + S<br/>pivot=4</div>"]
+    root --> p16_0
+    p16_0 -->|L| n4
+    p16_0 -->|R| n15
+    root --> p16_1
+    p16_1 -->|L| n12
+    p16_1 -->|R| n14
+    n1 --> p1_0
+    p1_0 --> n0
+    n2 --> p2_0
+    p2_0 --> n1
+    n4 --> p4_0
+    p4_0 -->|L| n2
+    p4_0 -->|R| n3
+    n6 --> p6_0
+    p6_0 --> n5
+    n7 --> p7_0
+    p7_0 -->|L| n4
+    p7_0 -->|R| n6
+    n8 --> p8_0
+    p8_0 --> n6
+    n9 --> p9_0
+    p9_0 --> n7
+    n11 --> p11_0
+    p11_0 -->|L| n8
+    p11_0 -->|R| n10
+    n12 --> p12_0
+    p12_0 -->|L| n9
+    p12_0 -->|R| n10
+    n14 --> p14_0
+    p14_0 --> n13
+    n15 --> p15_0
+    p15_0 -->|L| n11
+    p15_0 -->|R| n14

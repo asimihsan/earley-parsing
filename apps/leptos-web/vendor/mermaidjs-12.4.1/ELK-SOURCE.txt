@@ -1,0 +1,17 @@
+Source for the Eclipse Layout Kernel browser component
+
+The Mermaid bundle contains ELK JS 0.12.0. The ELK JS release identifies
+Eclipse Layout Kernel 0.12.0 as its Java source. The corresponding source
+archives include the JavaScript build inputs and the Java layout implementation.
+
+ELK JS 0.12.0 release and build sources
+https://github.com/kieler/elkjs/releases/tag/0.12.0
+https://github.com/kieler/elkjs/archive/ff5771d7165445c42c408bb8a090c8035272218c.tar.gz
+
+Eclipse Layout Kernel v0.12.0 Java sources
+https://github.com/eclipse-elk/elk/releases/tag/v0.12.0
+https://github.com/eclipse-elk/elk/archive/323312916048544e4e594eab3303cdb0d01e2929.tar.gz
+
+The upstream notice and its dependency appendix are in ELK-NOTICE.md and
+DEPENDENCIES. The Eclipse Public License
+text included by the ELK JS package is in BUNDLED_DEPENDENCY_NOTICES.txt.

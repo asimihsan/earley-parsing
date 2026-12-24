@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Check Leptos formatting (leptosfmt --check)"
+#MISE dir="apps/leptos-web"
+set -euo pipefail
+
+leptosfmt --check ./**/*.rs

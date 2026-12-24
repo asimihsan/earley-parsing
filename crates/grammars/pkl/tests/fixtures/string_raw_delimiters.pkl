@@ -1,0 +1,7 @@
+module example.project
+
+a = #"hello "world""#
+b = ##"hello "world""##
+c = #""#
+d = ##"raw \#(not interpolation)"##
+e = #"raw \(not interpolation)"#

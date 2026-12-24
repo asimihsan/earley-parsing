@@ -1,0 +1,39 @@
+[workspace]
+members = [
+    "apps/cli",
+    "apps/leptos-web",
+    "crates/bindings/wasm",
+    "crates/core",
+    "crates/grammars/json",
+    "crates/grammars/pkl",
+    "crates/helpers",
+]
+
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MPL-2.0"
+
+[profile.release]
+lto = true
+
+[profile.dev.package]
+insta.opt-level = 3
+similar.opt-level = 3
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+
+# Lint groups have lower priority than individual lints
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+
+# Individual lints with higher priority
+unwrap_used = "deny"
+expect_used = "deny"

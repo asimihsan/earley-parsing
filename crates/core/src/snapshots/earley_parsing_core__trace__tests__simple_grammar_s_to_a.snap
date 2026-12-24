@@ -1,0 +1,9 @@
+---
+source: crates/core/src/trace.rs
+expression: ascii
+---
+Set   Item          Pos   Reason                 Step #
+I0
+      S → • a      0     initial item         1
+I1
+      S → a •      0     scan a               2 (from 1)

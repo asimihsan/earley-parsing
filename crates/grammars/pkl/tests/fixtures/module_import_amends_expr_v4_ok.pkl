@@ -1,0 +1,8 @@
+module example.project
+
+import "foo.pkl"
+amends "base.pkl"
+
+x = -1.2.abs
+y = -1.0 ** 0.0
+

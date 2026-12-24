@@ -1,0 +1,458 @@
+---
+source: crates/core/tests/sppf_count.rs
+expression: "trees[1]"
+---
+ParseTree(
+  sppf: Sppf(
+    arena: [
+      Symbol(SymbolNode(
+        sym: T(Id),
+        span: Span(
+          start: 0,
+          end: 1,
+        ),
+        family: [
+          Packed(
+            prod: TerminalLeaf,
+            pivot: 0,
+            left: SppfId(0),
+            right: SppfId(0),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 0,
+          end: 1,
+        ),
+        family: [
+          Packed(
+            prod: Normal(1),
+            pivot: 0,
+            left: SppfId(0),
+            right: SppfId(0),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 0,
+          end: 1,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 0,
+            left: SppfId(1),
+            right: SppfId(1),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: T(Plus),
+        span: Span(
+          start: 1,
+          end: 2,
+        ),
+        family: [
+          Packed(
+            prod: TerminalLeaf,
+            pivot: 1,
+            left: SppfId(3),
+            right: SppfId(3),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 2,
+        ),
+        span: Span(
+          start: 0,
+          end: 2,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 1,
+            left: SppfId(2),
+            right: SppfId(3),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: T(Id),
+        span: Span(
+          start: 2,
+          end: 3,
+        ),
+        family: [
+          Packed(
+            prod: TerminalLeaf,
+            pivot: 2,
+            left: SppfId(5),
+            right: SppfId(5),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 2,
+          end: 3,
+        ),
+        family: [
+          Packed(
+            prod: Normal(1),
+            pivot: 2,
+            left: SppfId(5),
+            right: SppfId(5),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 0,
+          end: 3,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 2,
+            left: SppfId(4),
+            right: SppfId(6),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 2,
+          end: 3,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 2,
+            left: SppfId(6),
+            right: SppfId(6),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 0,
+          end: 3,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 0,
+            left: SppfId(7),
+            right: SppfId(7),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: T(Plus),
+        span: Span(
+          start: 3,
+          end: 4,
+        ),
+        family: [
+          Packed(
+            prod: TerminalLeaf,
+            pivot: 3,
+            left: SppfId(10),
+            right: SppfId(10),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 2,
+        ),
+        span: Span(
+          start: 2,
+          end: 4,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 3,
+            left: SppfId(8),
+            right: SppfId(10),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 2,
+        ),
+        span: Span(
+          start: 0,
+          end: 4,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 3,
+            left: SppfId(9),
+            right: SppfId(10),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: T(Id),
+        span: Span(
+          start: 4,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: TerminalLeaf,
+            pivot: 4,
+            left: SppfId(13),
+            right: SppfId(13),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 4,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(1),
+            pivot: 4,
+            left: SppfId(13),
+            right: SppfId(13),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 2,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 4,
+            left: SppfId(11),
+            right: SppfId(14),
+          ),
+        ],
+      )),
+      Symbol(SymbolNode(
+        sym: N(NonTerm(0)),
+        span: Span(
+          start: 0,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 4,
+            left: SppfId(12),
+            right: SppfId(14),
+          ),
+          Packed(
+            prod: Normal(0),
+            pivot: 2,
+            left: SppfId(4),
+            right: SppfId(15),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 4,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 4,
+            left: SppfId(14),
+            right: SppfId(14),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 2,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 2,
+            left: SppfId(15),
+            right: SppfId(15),
+          ),
+        ],
+      )),
+      Intermediate(IntermediateNode(
+        slot: SlotKey(
+          prod: 0,
+          dot: 1,
+        ),
+        span: Span(
+          start: 0,
+          end: 5,
+        ),
+        family: [
+          Packed(
+            prod: Normal(0),
+            pivot: 0,
+            left: SppfId(16),
+            right: SppfId(16),
+          ),
+        ],
+      )),
+    ],
+    sym_memo: {
+      (T(Id), Span(
+        start: 0,
+        end: 1,
+      )): SppfId(0),
+      (T(Id), Span(
+        start: 2,
+        end: 3,
+      )): SppfId(5),
+      (T(Id), Span(
+        start: 4,
+        end: 5,
+      )): SppfId(13),
+      (T(Plus), Span(
+        start: 1,
+        end: 2,
+      )): SppfId(3),
+      (T(Plus), Span(
+        start: 3,
+        end: 4,
+      )): SppfId(10),
+      (N(NonTerm(0)), Span(
+        start: 0,
+        end: 1,
+      )): SppfId(1),
+      (N(NonTerm(0)), Span(
+        start: 0,
+        end: 3,
+      )): SppfId(7),
+      (N(NonTerm(0)), Span(
+        start: 0,
+        end: 5,
+      )): SppfId(16),
+      (N(NonTerm(0)), Span(
+        start: 2,
+        end: 3,
+      )): SppfId(6),
+      (N(NonTerm(0)), Span(
+        start: 2,
+        end: 5,
+      )): SppfId(15),
+      (N(NonTerm(0)), Span(
+        start: 4,
+        end: 5,
+      )): SppfId(14),
+    },
+    slot_memo: {
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 0,
+        end: 1,
+      )): SppfId(2),
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 0,
+        end: 3,
+      )): SppfId(9),
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 0,
+        end: 5,
+      )): SppfId(19),
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 2,
+        end: 3,
+      )): SppfId(8),
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 2,
+        end: 5,
+      )): SppfId(18),
+      (SlotKey(
+        prod: 0,
+        dot: 1,
+      ), Span(
+        start: 4,
+        end: 5,
+      )): SppfId(17),
+      (SlotKey(
+        prod: 0,
+        dot: 2,
+      ), Span(
+        start: 0,
+        end: 2,
+      )): SppfId(4),
+      (SlotKey(
+        prod: 0,
+        dot: 2,
+      ), Span(
+        start: 0,
+        end: 4,
+      )): SppfId(12),
+      (SlotKey(
+        prod: 0,
+        dot: 2,
+      ), Span(
+        start: 2,
+        end: 4,
+      )): SppfId(11),
+    },
+  ),
+  root: SppfId(16),
+  choices: [
+    (SppfId(16), 1),
+  ],
+)

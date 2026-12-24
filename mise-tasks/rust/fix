@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Apply cargo fix + clippy fix + fmt"
+set -euo pipefail
+
+mise run rust:cargo:fix
+mise run rust:clippy:fix
+mise run rust:fmt

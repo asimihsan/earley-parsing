@@ -1,0 +1,9 @@
+module example
+
+// Semicolons are treated as whitespace in Pkl and participate in "affix"
+// behavior (along with comments).
+x = 1; y = 2
+
+/* block comment as an affix */
+z = x
+

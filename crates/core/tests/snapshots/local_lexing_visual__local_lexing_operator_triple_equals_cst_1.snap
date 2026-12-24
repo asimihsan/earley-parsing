@@ -1,0 +1,30 @@
+---
+source: crates/core/tests/local_lexing_visual.rs
+expression: "csts[0]"
+---
+NonTerminal(
+  symbol: NonTerm(0),
+  production: 0,
+  input_span: Span(
+    start: 0,
+    end: 3,
+  ),
+  source_span: Some(Span(
+    start: 0,
+    end: 3,
+  )),
+  children: [
+    Terminal(
+      kind: EqEqEq,
+      input_span: Span(
+        start: 0,
+        end: 3,
+      ),
+      source_span: Some(Span(
+        start: 0,
+        end: 3,
+      )),
+      lexeme: Some("==="),
+    ),
+  ],
+)

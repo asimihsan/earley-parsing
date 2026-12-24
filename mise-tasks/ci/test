@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="CI test suite (nextest + doctests + snapshots)"
+#MISE depends=["setup:ci"]
+set -euo pipefail
+
+mise run rust:test:all
+cargo test --locked -p earley-parsing-core --bench resumable -- --test
+cargo test --locked -p earley-parsing-grammars --bench json -- --test bounded-json
+cargo test --locked -p earley-parsing-core --features fast-resumable-hash --test 'resumable_*'

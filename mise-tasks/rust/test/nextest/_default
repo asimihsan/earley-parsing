@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Run Rust tests via nextest"
+#MISE depends=["fixtures:json-testsuite", "pkl:upstream:ensure"]
+set -euo pipefail
+
+# The trybuild `ui` fixtures are excluded by `default-filter` in
+# .config/nextest.toml, which states that rule once for every nextest caller.
+cargo nextest run --workspace --no-fail-fast --failure-output=never

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Capture bounded parser CPU, heap allocation and peak RSS evidence"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+# Profile builds use the managed Cargo target with direct compiler execution.
+export RUSTC_WRAPPER="$PWD/scripts/rustc-passthrough"
+exec python3 scripts/profile-resumable.py "$@"

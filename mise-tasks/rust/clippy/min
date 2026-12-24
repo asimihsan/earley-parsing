@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Clippy workspace tests only (deny warnings)"
+set -euo pipefail
+
+cargo clippy --workspace --all-features --tests -- -D warnings

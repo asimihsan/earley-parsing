@@ -1,0 +1,3 @@
+module conformance.localImportDep
+
+value = 42

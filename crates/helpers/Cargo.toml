@@ -1,0 +1,47 @@
+[package]
+name = "earley-parsing-helpers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors = ["Asim Ihsan"]
+description = "Helper utilities for earley-parsing: lexing primitives and local-lexing config ergonomics"
+homepage = "https://github.com/asimihsan/earley-parsing"
+repository = "https://github.com/asimihsan/earley-parsing"
+readme = "../../README.md"
+publish = false
+keywords = ["earley-parsing", "helpers"]
+categories = ["development-tools"]
+
+[dependencies]
+thiserror = "2.0.18"
+astro-float = { version = "0.9.5", default-features = false, features = ["std"] }
+earley-parsing-core = { path = "../core" }
+memchr = "2.8.2"
+num-bigint = "0.4.6"
+num-rational = "0.4.2"
+num-traits = "0.2.19"
+unicode-ident = "1.0.24"
+
+[dev-dependencies]
+bolero = { version = "=0.13.4", features = ["arbitrary"] }
+proptest = "1.11"
+criterion = "0.8.2"
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bench]]
+name = "expr_eval_pow"
+harness = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "deny"
+expect_used = "deny"

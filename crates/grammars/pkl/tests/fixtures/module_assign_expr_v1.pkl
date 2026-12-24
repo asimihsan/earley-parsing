@@ -1,0 +1,5 @@
+module example.project
+
+a = -1 + 2 * -3 - 4
+b = f(1)[2] - -5
+

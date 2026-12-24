@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Apply cargo fix"
+set -euo pipefail
+
+cargo fix --allow-dirty --allow-staged

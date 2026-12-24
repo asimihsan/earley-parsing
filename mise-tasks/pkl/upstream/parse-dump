@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Dump syntax tree via pinned upstream Pkl parser"
+set -euo pipefail
+
+exec ./scripts/pkl-upstream-parse-dump.sh "$@"

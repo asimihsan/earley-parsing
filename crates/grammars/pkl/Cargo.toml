@@ -1,0 +1,39 @@
+[package]
+name = "earley-parsing-pkl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors = ["Asim Ihsan"]
+description = "Experimental Pkl frontend scaffolding for earley-parsing"
+homepage = "https://github.com/asimihsan/earley-parsing"
+repository = "https://github.com/asimihsan/earley-parsing"
+readme = "../../../README.md"
+publish = false
+keywords = ["earley-parsing", "pkl"]
+categories = ["development-tools"]
+
+[dependencies]
+earley-parsing-core = { path = "../../core" }
+earley-parsing-helpers = { path = "../../helpers" }
+serde_json = "1.0"
+
+[dev-dependencies]
+serde = { version = "1.0", features = ["derive"] }
+
+[features]
+legacy = []
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "deny"
+expect_used = "deny"

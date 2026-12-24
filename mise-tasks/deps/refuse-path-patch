@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#MISE description="Refuse a [patch] entry that points at a local path (a mirror)"
+set -euo pipefail
+
+# Cargo applies [patch] only from the root workspace. Reject a local path patch
+# so dependencies tested here resolve from the same source for Cargo consumers.
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+
+python3 - "$repo_root/Cargo.toml" <<'PY'
+import pathlib
+import sys
+import tomllib
+
+manifest = pathlib.Path(sys.argv[1])
+data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+
+offences = []
+for registry, entries in (data.get("patch") or {}).items():
+    if not isinstance(entries, dict):
+        continue
+    for name, spec in entries.items():
+        if isinstance(spec, dict) and "path" in spec:
+            offences.append(f"[patch.{registry}] {name} = {{ path = \"{spec['path']}\" }}")
+
+if offences:
+    print(f"{manifest}: a patch resolves from a local path:", file=sys.stderr)
+    for offence in offences:
+        print(f"  - {offence}", file=sys.stderr)
+    print(
+        "\nCargo applies patches only from the root workspace. This dependency would\n"
+        "resolve from a different source for downstream users.\n",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+print(f"{manifest}: no patch resolves from a local path")
+PY

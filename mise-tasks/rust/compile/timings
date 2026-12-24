@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Generate Cargo compile timing report for workspace tests"
+set -euo pipefail
+
+cargo test --workspace --exclude leptos-web --no-run --timings

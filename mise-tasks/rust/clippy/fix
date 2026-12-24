@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Apply clippy fixes, then fail on remaining warnings"
+set -euo pipefail
+
+cargo clippy --all-targets --all-features --fix --allow-dirty
+cargo clippy --all-targets --all-features -- -D warnings

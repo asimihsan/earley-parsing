@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Format Leptos source (leptosfmt)"
+#MISE dir="apps/leptos-web"
+set -euo pipefail
+
+leptosfmt ./**/*.rs

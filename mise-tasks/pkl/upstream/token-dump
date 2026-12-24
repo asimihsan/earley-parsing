@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Dump tokens via pinned upstream Pkl lexer/parser"
+set -euo pipefail
+
+exec ./scripts/pkl-upstream-token-dump.sh "$@"

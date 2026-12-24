@@ -1,0 +1,5 @@
+module example.project
+
+import* "foo.pkl" as foo
+
+x = 1

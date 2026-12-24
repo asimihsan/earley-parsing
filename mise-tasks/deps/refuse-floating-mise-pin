@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Refuse a mise tool spec that floats or drifts from mise.lock"
+set -euo pipefail
+
+# A floating tool spec can select a version absent from the lockfile.
+# Require every tool to record its resolved version.
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
+    "$repo_root/scripts/tests/test_check_mise_tool_pins.py"
+PYTHONDONTWRITEBYTECODE=1 python3 "$repo_root/scripts/check_mise_tool_pins.py" \
+    --config "$repo_root/mise.toml" --lock "$repo_root/mise.lock"
+
+# The toolchain is checked by a second, single-purpose script. Its version no
+# longer lives in `mise.toml`, so the pin sweep above cannot see it, and folding
+# the toolchain contract into that module put it 63 lines over the 500-line
+# ceiling. Two scripts, one job each.
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
+    "$repo_root/scripts/tests/test_check_rust_toolchain.py"
+PYTHONDONTWRITEBYTECODE=1 python3 "$repo_root/scripts/check_rust_toolchain.py" \
+    --config "$repo_root/mise.toml" --lock "$repo_root/mise.lock" \
+    --toolchain "$repo_root/rust-toolchain.toml"

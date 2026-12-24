@@ -1,0 +1,3 @@
+module conformance.moduleAssignment
+
+x = 42

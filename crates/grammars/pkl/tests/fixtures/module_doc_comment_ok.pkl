@@ -1,0 +1,4 @@
+module example
+/// doc comment
+π = 1
+

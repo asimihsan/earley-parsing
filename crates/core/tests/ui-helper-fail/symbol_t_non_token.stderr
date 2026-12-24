@@ -1,0 +1,19 @@
+error[E0271]: type mismatch resolving `<[Symbol<{integer}>; 1] as IntoIterator>::Item == Symbol<Tok>`
+  --> tests/ui-helper-fail/symbol_t_non_token.rs:25:25
+   |
+25 |     builder.rule(s).rhs([t!(123)]);
+   |                     --- ^^^^^^^^^ expected `Symbol<Tok>`, found `Symbol<{integer}>`
+   |                     |
+   |                     required by a bound introduced by this call
+   |
+   = note: expected enum `Symbol<Tok>`
+              found enum `Symbol<{integer}>`
+note: required by a bound in `RuleBuilder::<'_, T>::rhs`
+  --> src/grammar/builder/mod.rs
+   |
+   | impl<T: TokenKind> RuleBuilder<'_, T> {
+...
+   |     pub fn rhs<I>(self, rhs: I) -> Self
+   |     where
+   |         I: IntoIterator<Item = Symbol<T>>,
+   |                         ^^^^^^^^^^^^^^^^ required by this bound in `RuleBuilder::<'_, T>::rhs`
