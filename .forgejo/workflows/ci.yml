@@ -1,0 +1,343 @@
+name: Earley CI
+
+on:
+  push:
+    branches: [main, validation/clean-main-ci]
+
+permissions:
+  contents: read
+
+env:
+  MISE_LOCKED: "1"
+
+jobs:
+  browser:
+    runs-on: [self-hosted, linux, arm64, ec2-spot, docker]
+    timeout-minutes: 55
+    env:
+      MISE_NO_HOOKS: "1"
+      MISE_LOCKED: "1"
+      CI: "true"
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Mise
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash .forgejo/checks/install-mise.sh
+      - name: Install the locked Rust, Trunk and browser tools
+        run: |
+          set -euo pipefail
+          unset GITHUB_TOKEN FORGEJO_TOKEN GITEA_TOKEN
+          mise install --locked rust node python cargo-binstall
+          mise exec rust -- rustup target add --toolchain 1.100.1 wasm32-unknown-unknown
+          mise exec rust -- mise install --locked cargo:trunk cargo:wasm-bindgen-cli
+          test "$(mise exec -- trunk --version)" = "trunk 0.22.3"
+          test "$(mise exec -- wasm-bindgen --version)" = "wasm-bindgen 0.2.130"
+      - name: Exercise the compiled app and compare every notice through the browser
+        run: |
+          set -euo pipefail
+          unset GITHUB_TOKEN FORGEJO_TOKEN GITEA_TOKEN
+          root="$PWD"
+          export EARLEY_SOURCE_REVISION="$(git rev-parse HEAD)"
+          scratch=$(mktemp -d)
+          trap 'if [[ -n ${server:-} ]]; then kill "$server" 2>/dev/null || true; fi; rm -rf -- "$scratch"' EXIT
+          unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER
+          export CARGO_HOME="$scratch/cargo" CARGO_TARGET_DIR="$scratch/target"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
+          mise exec rust -- cargo tree --locked --target wasm32-unknown-unknown -p leptos-web -p earley-parsing-wasm -e normal,no-proc-macro --prefix none --format '{p}' > "$scratch/wasm-packages"
+          mise exec -- python -I .forgejo/checks/check-wasm-notices.py "$scratch/wasm-packages"
+          (
+            cd apps/leptos-web
+            mise exec -- trunk build --release --locked --dist "$scratch/site"
+          )
+          test -s "$scratch/site/index.html"
+          test -n "$(find "$scratch/site" -type f -name '*.wasm' -size +0c -print -quit)"
+          cmp LICENSE "$scratch/site/LICENSE"
+          test -z "$(find "$scratch/site" -maxdepth 1 -type f -name 'favicon*.ico' -print -quit)"
+          grep -l -F 'tailwindcss v4.3.5' "$scratch/site/"*.css
+          for notice in rust.txt rust-stdlib.html tailwindcss.txt; do
+            cmp "apps/leptos-web/notices/$notice" "$scratch/site/notices/$notice"
+          done
+          for notice in LICENSE THIRD_PARTY_NOTICES BUNDLED_DEPENDENCY_NOTICES.txt ELK-NOTICE.md ELK-SOURCE.txt DEPENDENCIES; do
+            cmp "apps/leptos-web/vendor/mermaidjs-12.4.1/$notice" "$scratch/site/mermaidjs-12.4.1/$notice"
+          done
+          mise exec -- python -m http.server --bind 127.0.0.1 --directory "$scratch/site" 8093 > "$scratch/server.log" 2>&1 &
+          server=$!
+          curl --fail --silent --show-error --retry 5 --retry-connrefused --max-time 10 http://127.0.0.1:8093/ > /dev/null
+          (
+            cd apps/leptos-web/end2end
+            mise exec -- npm ci --ignore-scripts
+            mise exec -- npx --no-install playwright install chromium
+            REPO_ROOT="$root" mise exec -- node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { chromium, expect } from '@playwright/test';
+
+          const root = process.env.REPO_ROOT;
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const response = await page.goto('http://127.0.0.1:8093/');
+            assert.equal(response.status(), 200);
+            await page.getByRole('button', { name: 'Parse', exact: true }).click();
+            await expect(page.getByText('Input accepted')).toBeVisible();
+            await expect(page.locator('pre.mermaid:not(.invisible) svg').first()).toBeVisible();
+            const source = page.getByRole('link', { name: 'Source code', exact: true });
+            await expect(source).toHaveAttribute(
+              'href', "https://github.com/asimihsan/earley-parsing/tree/" + process.env.EARLEY_SOURCE_REVISION,
+            );
+            const links = [
+              ['Earley Parsing license (MPL 2.0)', 'LICENSE'],
+              ['Rust dependencies', 'apps/leptos-web/notices/rust.txt'],
+              ['Rust standard library', 'apps/leptos-web/notices/rust-stdlib.html'],
+              ['Tailwind CSS', 'apps/leptos-web/notices/tailwindcss.txt'],
+              ['Mermaid dependencies', 'apps/leptos-web/vendor/mermaidjs-12.4.1/BUNDLED_DEPENDENCY_NOTICES.txt'],
+              ['Eclipse Layout Kernel', 'apps/leptos-web/vendor/mermaidjs-12.4.1/ELK-NOTICE.md'],
+            ];
+            for (const [name, source] of links) {
+              const link = page.getByRole('link', { name, exact: true });
+              await expect(link).toBeVisible();
+              const href = await link.getAttribute('href');
+              const url = new URL(href, page.url());
+              assert.equal(url.origin, new URL(page.url()).origin);
+              const served = await page.request.get(url.href);
+              assert.equal(served.status(), 200);
+              assert.deepEqual(await served.body(), await readFile(join(root, source)), source);
+            }
+            assert.deepEqual(errors, []);
+            console.log('Compiled WASM parsed the default expression, rendered Mermaid, and served six exact notice links and the exact source URL.');
+          } finally {
+            await browser.close();
+          }
+          NODE
+          )
+          git diff --exit-code HEAD -- Cargo.lock mise.lock apps/leptos-web/end2end/package-lock.json
+
+  preparation:
+    runs-on: [self-hosted, linux, arm64, ec2-spot, docker]
+    timeout-minutes: 30
+    env:
+      MISE_NO_HOOKS: "1"
+      MISE_LOCKED: "1"
+      PROPTEST_RNG_SEED: "20261106"
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned Mise
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash .forgejo/checks/install-mise.sh
+      - name: Check prepared identities, resumable sessions and Pkl conformance
+        run: |
+          set -euo pipefail
+          unset GITHUB_TOKEN FORGEJO_TOKEN GITEA_TOKEN
+          unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mise install --locked rust
+          cargo_bin="$(mise exec rust -- rustup which cargo --toolchain 1.100.1)"
+          export PATH="${cargo_bin%/*}:$PATH"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          export CARGO_HOME="$scratch/cargo" CARGO_TARGET_DIR="$scratch/target"
+          cargo test --locked -p earley-parsing-core --test resumable_preparation --test resumable_sessions
+          cargo test --locked -p earley-parsing-pkl --test conformance_manifest
+          git diff --exit-code HEAD -- Cargo.lock mise.lock
+
+  consumer:
+    runs-on: [self-hosted, linux, arm64, ec2-spot, docker]
+    timeout-minutes: 25
+    env:
+      MISE_NO_HOOKS: "1"
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned Mise
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash .forgejo/checks/install-mise.sh
+      - name: Run the documented examples as a separate consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset GITHUB_TOKEN FORGEJO_TOKEN GITEA_TOKEN
+          unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER
+          unset RUSTC RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mise install --locked rust
+          cargo_bin="$(mise exec rust -- rustup which cargo --toolchain 1.100.1)"
+          export PATH="${cargo_bin%/*}:$PATH"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          export CARGO_HOME="$scratch/cargo"
+          export CARGO_TARGET_DIR="$scratch/target"
+          mkdir -p "$CARGO_HOME" "$scratch/consumer/tests"
+          PRODUCT_SHA="$(git rev-parse HEAD)" python3 -I - "$scratch/consumer" <<'PYTHON'
+          import os
+          from pathlib import Path
+          import re
+          import sys
+
+          checkout = Path.cwd()
+          consumer = Path(sys.argv[1])
+          rev = os.environ["PRODUCT_SHA"]
+          manifest = f'''[package]
+          name = "generic-docs-consumer"
+          version = "0.0.0"
+          edition = "2024"
+          publish = false
+
+          [dependencies]
+          earley-parsing-core = {{ git = "{checkout.as_uri()}", rev = "{rev}" }}
+          earley-parsing-helpers = {{ git = "{checkout.as_uri()}", rev = "{rev}" }}
+          '''
+          (consumer / "Cargo.toml").write_text(manifest)
+
+          def rust_blocks(path):
+              fence = chr(96) * 3
+              return re.findall(
+                  rf"^{fence}rust\n(.*?)^{fence}$",
+                  (checkout / path).read_text(),
+                  re.M | re.S,
+              )
+
+          cookbook = rust_blocks("docs/grammar-lexer-helper-migration-cookbook-v1.md")
+          if len(cookbook) < 2 or 'builder.nt("Clause")' not in cookbook[0] or "clause => Clause" not in cookbook[1]:
+              raise SystemExit("The guide no longer contains the reviewed builder and helper examples")
+          arithmetic = rust_blocks("docs/architecture/shared-expression-evaluator-helper-numeric-tower.md")
+          evaluators = [source for source in arithmetic if "struct Parameters;" in source]
+          if len(evaluators) != 1:
+              raise SystemExit("The guide no longer contains exactly one reviewed evaluator example")
+          query = '''
+          #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+          enum QueryToken { Where, Ident, Integer }
+
+          impl std::fmt::Display for QueryToken {
+              fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                  write!(formatter, "{self:?}")
+              }
+          }
+          '''
+          for name, fragment in zip(("query_with_direct_builder", "query_with_helpers"), cookbook[:2]):
+              query += f'''
+          #[test]
+          fn {name}() -> Result<(), Box<dyn std::error::Error>> {{
+              use earley_parsing_core::{{GrammarBuilder, Parser, ParseOptions}};
+              {"use earley_parsing_core::Symbol;" if name.endswith("builder") else "use earley_parsing_core::{internal_nts, n, nt_handles, rule_set, t};"}
+              let mut builder = GrammarBuilder::new("Query")?;
+              let start = builder.start();
+              {fragment}
+              builder.rule(start).rhs([earley_parsing_core::Symbol::N(clause)]);
+              let parser = Parser::new(builder.build()?);
+              use QueryToken::{{Where, Ident, Integer}};
+              for (input, accepted) in [
+                  (vec![Where, Ident], true), (vec![Where, Integer], true),
+                  (vec![Where], false), (vec![Ident, Integer], false),
+              ] {{
+                  assert_eq!(parser.parse(&input, ParseOptions::default()).accepted, accepted);
+              }}
+              Ok(())
+          }}
+          '''
+          evaluator = "#[test]\nfn evaluate_documented_exact_symbol() {\n" + evaluators[0] + "\n}\n"
+          (consumer / "tests/guide.rs").write_text(query + evaluator)
+          PYTHON
+          cd "$scratch/consumer"
+          cargo generate-lockfile
+          cargo test --locked
+          git -C "$GITHUB_WORKSPACE" diff --exit-code HEAD -- Cargo.lock mise.lock
+
+  native:
+    runs-on: [self-hosted, linux, arm64, ec2-spot, docker]
+    timeout-minutes: 25
+    env:
+      MISE_NO_HOOKS: "1"
+      PROPTEST_CASES: "1024"
+      PROPTEST_RNG_SEED: "20261106"
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Mise
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash .forgejo/checks/install-mise.sh
+      - name: Run the native suites and compare CLI behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset GITHUB_TOKEN FORGEJO_TOKEN GITEA_TOKEN
+          unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER
+          unset RUSTC RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+          unset CARGO_REGISTRIES_CRATES_IO_INDEX CARGO_REGISTRIES_CRATES_IO_PROTOCOL
+          mise install --locked rust java
+          cargo_bin="$(mise exec rust -- rustup which cargo --toolchain 1.100.1)"
+          JAVA_HOME="$(mise where java@temurin-25.0.5.1+2.0.LTS)"
+          export JAVA_HOME
+          export PATH="${cargo_bin%/*}:$JAVA_HOME/bin:$PATH"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          export CARGO_HOME="$scratch/cargo" CARGO_TARGET_DIR="$scratch/target"
+          python3 -I - <<'PY'
+          import pathlib
+          import tomllib
+          lock = tomllib.loads(pathlib.Path("Cargo.lock").read_text())
+          for package in lock["package"]:
+              source = package.get("source")
+              if source is not None and source != "registry+https://github.com/rust-lang/crates.io-index":
+                  raise SystemExit(f"unexpected locked source for {package['name']}: {source}")
+          PY
+          cargo fetch --locked
+          bash scripts/fetch-json-testsuite.sh
+          bash scripts/ensure-pkl-upstream.sh
+          export CARGO_NET_OFFLINE=true
+          cargo test --frozen -p earley-parsing-core -p earley-parsing-helpers \
+            -p earley-parsing-grammars -p earley-parsing-pkl -p earley-parsing-cli
+          cargo build --frozen -p earley-parsing-cli
+          python3 -I .forgejo/checks/check-cli-contract.py "$CARGO_TARGET_DIR/debug/earley-parsing-cli"
+          git diff --exit-code HEAD -- Cargo.lock mise.lock
+
+  profile:
+    runs-on: [self-hosted, linux, arm64, ec2-spot, docker]
+    timeout-minutes: 35
+    env:
+      MISE_NO_HOOKS: "1"
+      MISE_AUTO_INSTALL: "false"
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      EARLEY_CI_REPOSITORY_ID: ${{ github.event.repository.id }}
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Mise
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash .forgejo/checks/install-mise.sh
+      - name: Install locked Rust
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise install --locked rust
+      - name: Fetch locked dependencies
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise exec -- cargo fetch --locked
+      - name: Measure resumable recognition and traversal
+        id: profile
+        timeout-minutes: 25
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise exec -- bash profile-ci/run.sh
+      - name: Upload the exact attempt receipt
+        if: always() && steps.profile.outputs.receipt_path != ''
+        uses: actions/upload-artifact@v3
+        with:
+          name: p05-earley-common-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.profile.outputs.receipt_path }}
+          if-no-files-found: error
+          retention-days: 14

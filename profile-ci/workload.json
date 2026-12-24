@@ -1,0 +1,16 @@
+{
+  "arguments": [
+    "48",
+    "8",
+    "--canonical-json"
+  ],
+  "binary_name": "profile_resumable",
+  "functions": {
+    "profile_resumable::main": "workload-entry",
+    "profile_resumable::resumable_workload::Workload::run": "workload-run"
+  },
+  "required_label": "workload-entry",
+  "stdout_sha256": "89e76fe7a3fba431f75162025216b405375e35f0019d968dcfcb0fda3477bcf0",
+  "work_units": 8,
+  "workload_id": "resumable-long-rhs-v1"
+}

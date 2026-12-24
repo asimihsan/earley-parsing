@@ -17,6 +17,11 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let symbols: usize = args.next().expect("symbol count").parse().expect("integer");
     let repetitions: usize = args.next().expect("repetitions").parse().expect("integer");
+    let canonical_json = match args.next().as_deref() {
+        None => false,
+        Some("--canonical-json") => true,
+        Some(argument) => panic!("unsupported argument: {argument}"),
+    };
     assert!(args.next().is_none());
     assert!(SIZES.contains(&symbols), "supported sizes are 48 and 192");
     assert!((1..=20_000).contains(&repetitions));
@@ -27,7 +32,27 @@ fn main() {
     }
     let (recognition_steps, cst) = black_box(workload.run());
     workload.check(&cst);
-    let digest = Sha256::digest(format!("{:?}", cst.events()));
+    let events_digest = hexadecimal(&Sha256::digest(format!("{:?}", cst.events())));
+    let source_digest = hexadecimal(&workload.source.digest());
+    if canonical_json {
+        // Match the earlier calibration's sorted compact JSON encoding.
+        print!(
+            concat!(
+                "{{\"events_sha256\":\"{}\",\"forest_nodes\":{},\"packed_edges\":{},",
+                "\"recognition_steps\":{},\"repetitions\":{},\"source_sha256\":\"{}\",",
+                "\"symbols\":{},\"traversal_steps\":{},\"workload\":\"resumable-long-rhs-v1\"}}"
+            ),
+            events_digest,
+            cst.forest_nodes(),
+            cst.packed_edges(),
+            recognition_steps,
+            repetitions,
+            source_digest,
+            symbols,
+            cst.transitions(),
+        );
+        return;
+    }
     println!(
         concat!(
             "{{\"workload\":\"resumable-long-rhs-v1\",\"symbols\":{},\"repetitions\":{},",
@@ -36,8 +61,8 @@ fn main() {
         ),
         symbols,
         repetitions,
-        hexadecimal(&workload.source.digest()),
-        hexadecimal(&digest),
+        source_digest,
+        events_digest,
         recognition_steps,
         cst.transitions(),
         cst.forest_nodes(),
