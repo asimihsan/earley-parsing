@@ -321,6 +321,7 @@ jobs:
       EARLEY_CI_REPOSITORY_ID: ${{ github.event.repository.id }}
     steps:
       - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        id: checkout
         with:
           persist-credentials: false
       - name: Install pinned Mise
@@ -328,11 +329,15 @@ jobs:
       - name: Install locked Rust
         run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise install --locked rust
       - name: Fetch locked dependencies
+        id: fetch
         run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise exec -- cargo fetch --locked
       - name: Measure resumable recognition and traversal
+        if: always() && steps.checkout.outcome == 'success'
         id: profile
         timeout-minutes: 25
-        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN mise exec -- bash profile-ci/run.sh
+        env:
+          P05_PREPARATION_STATUS: ${{ steps.fetch.outcome }}
+        run: env -u GITHUB_TOKEN -u FORGEJO_TOKEN -u GITEA_TOKEN bash profile-ci/run.sh
       - name: Upload the exact attempt receipt
         if: always() && steps.profile.outputs.receipt_path != ''
         uses: actions/upload-artifact@v3

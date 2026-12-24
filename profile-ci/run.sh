@@ -40,12 +40,13 @@ on_exit() {
 }
 trap on_exit EXIT
 
-test "$(rustc -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-gnu
-test "$(rustc --version | cut -d ' ' -f1,2)" = 'rustc 1.100.1'
+test "${P05_PREPARATION_STATUS:-}" = success
+test "$(mise exec -- rustc -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-gnu
+test "$(mise exec -- rustc --version | cut -d ' ' -f1,2)" = 'rustc 1.100.1'
 
 (cd profile-ci && python3 -E -s -B -m unittest -v test_profile)
 unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_BUILD_RUSTC_WRAPPER CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER
-cargo build --locked --offline --release -p earley-parsing-core --example profile_resumable
+mise exec -- cargo build --locked --offline --release -p earley-parsing-core --example profile_resumable
 binary="$CARGO_TARGET_DIR/release/examples/profile_resumable"
 binary_sha=$(sha256sum "$binary" | cut -d ' ' -f1)
 printf 'P05_BUILD_IDENTITY repo=%s run=%s attempt=%s source=%s workflow=%s binary_sha256=%s\n' \
